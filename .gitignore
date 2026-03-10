@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Claude Code
+.claude/
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Logs
+logs/
+
+# Data (large files, user-specific)
+data/*/wiki/
+data/*/youtube/
+data/*/faiss/
+data/*/memory.db
+# Keep .pt files (trained weights)
+!data/*/*.pt
+data/*/cookies.txt
+
+# Datasets (generated YOLO training data)
+datasets/
+
+# Models (keep .pt files, exclude other formats)
+models/*.onnx
+
+# Misc
+*.bak
+*.tmp

@@ -1,0 +1,41 @@
+general:
+  log_level: INFO
+  log_dir: logs/
+
+vision:
+  target_fps: 30
+  capture_backend: dxcam  # dxcam or bettercam
+  yolo_model: models/yolov8n.pt
+  confidence_threshold: 0.5
+  nms_iou: 0.45
+
+input:
+  jitter_enabled: true
+  jitter_sigma_px: 3
+  min_action_delay_ms: 50
+  max_action_delay_ms: 200
+  mouse_move_steps: 20
+  key_hold_min_ms: 40
+  key_hold_max_ms: 120
+
+strategy:
+  llm_provider: openai  # openai or anthropic
+  llm_model: gpt-4o
+  llm_call_interval_sec: 5
+  rl_algorithm: PPO
+  learning_rate: 0.0003
+  gamma: 0.99
+  epsilon: 0.1
+  batch_size: 64
+  memory_db: data/memory.db
+
+knowledge:
+  embedding_model: all-MiniLM-L6-v2
+  rag_top_k: 5
+  chunk_size: 512
+  chunk_overlap: 50
+
+emergency:
+  hotkey: ctrl+alt+q
+  shutdown_timeout_ms: 100
+  watchdog_heartbeat_sec: 5

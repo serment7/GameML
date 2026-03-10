@@ -1,0 +1,407 @@
+{
+  "bindings": {
+    "move_forward": {
+      "key": "w",
+      "action_type": "hold",
+      "description": "Move forward",
+      "modifiers": [],
+      "source": 0.3,
+      "confidence": 0.5,
+      "effect_score": 0.0
+    },
+    "move_left": {
+      "key": "a",
+      "action_type": "hold",
+      "description": "Move left",
+      "modifiers": [],
+      "source": 0.3,
+      "confidence": 0.5,
+      "effect_score": 0.0
+    },
+    "move_backward": {
+      "key": "s",
+      "action_type": "hold",
+      "description": "Move backward",
+      "modifiers": [],
+      "source": 0.3,
+      "confidence": 0.5,
+      "effect_score": 0.0
+    },
+    "move_right": {
+      "key": "d",
+      "action_type": "hold",
+      "description": "Move right",
+      "modifiers": [],
+      "source": 0.3,
+      "confidence": 0.5,
+      "effect_score": 0.0
+    },
+    "jump": {
+      "key": "space",
+      "action_type": "tap",
+      "description": "Jump",
+      "modifiers": [],
+      "source": 0.3,
+      "confidence": 0.5,
+      "effect_score": 0.0
+    },
+    "interact": {
+      "key": "e",
+      "action_type": "tap",
+      "description": "Interact",
+      "modifiers": [],
+      "source": 0.3,
+      "confidence": 0.5,
+      "effect_score": 0.0
+    },
+    "attack": {
+      "key": "left_click",
+      "action_type": "tap",
+      "description": "Attack",
+      "modifiers": [],
+      "source": 0.5,
+      "confidence": 0.5,
+      "effect_score": 0.0
+    },
+    "use_item": {
+      "key": "right_click",
+      "action_type": "tap",
+      "description": "Use item",
+      "modifiers": [],
+      "source": 0.5,
+      "confidence": 0.5,
+      "effect_score": 0.0
+    },
+    "hotbar_1": {
+      "key": "1",
+      "action_type": "tap",
+      "description": "Hotbar slot 1",
+      "modifiers": [],
+      "source": 0.2,
+      "confidence": 0.5,
+      "effect_score": 0.0
+    },
+    "hotbar_2": {
+      "key": "2",
+      "action_type": "tap",
+      "description": "Hotbar slot 2",
+      "modifiers": [],
+      "source": 0.2,
+      "confidence": 0.5,
+      "effect_score": 0.0
+    },
+    "hotbar_3": {
+      "key": "3",
+      "action_type": "tap",
+      "description": "Hotbar slot 3",
+      "modifiers": [],
+      "source": 0.2,
+      "confidence": 0.5,
+      "effect_score": 0.0
+    },
+    "open_map": {
+      "key": "tab",
+      "action_type": "tap",
+      "description": "Open map view",
+      "modifiers": [],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "open_map_alt": {
+      "key": "m",
+      "action_type": "tap",
+      "description": "Open map view (alternative)",
+      "modifiers": [],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "next_weapon": {
+      "key": "c",
+      "action_type": "tap",
+      "description": "Next weapon",
+      "modifiers": [],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "shoot_selected": {
+      "key": "space",
+      "action_type": "tap",
+      "description": "Shoot selected target",
+      "modifiers": [
+        "shift"
+      ],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "toggle_personal_roboport": {
+      "key": "f",
+      "action_type": "tap",
+      "description": "Toggle personal roboport",
+      "modifiers": [
+        "alt"
+      ],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "drop_item": {
+      "key": "z",
+      "action_type": "tap",
+      "description": "Drop item",
+      "modifiers": [],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "super_forced_deconstruct": {
+      "key": "left_click",
+      "action_type": "tap",
+      "description": "Super forced deconstruction (deconstructible and not filtered out)",
+      "modifiers": [
+        "ctrl",
+        "shift"
+      ],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "super_force_deconstruct": {
+      "key": "left_click",
+      "action_type": "tap",
+      "description": "Super forced deconstruction (deconstructs everything)",
+      "modifiers": [
+        "ctrl",
+        "shift"
+      ],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "navigate_back": {
+      "key": "left",
+      "action_type": "tap",
+      "description": "Navigate back through opened windows",
+      "modifiers": [
+        "alt"
+      ],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "navigate_forward": {
+      "key": "right",
+      "action_type": "tap",
+      "description": "Navigate forward through opened windows",
+      "modifiers": [
+        "alt"
+      ],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "super_build": {
+      "key": "left_click",
+      "action_type": "tap",
+      "description": "Super force build - removes obstacles, places landfill, marks cliffs and friendlies for deconstruction",
+      "modifiers": [
+        "ctrl",
+        "shift"
+      ],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "force_build": {
+      "key": "left_click",
+      "action_type": "tap",
+      "description": "Force build ignoring normal obstacles",
+      "modifiers": [
+        "shift"
+      ],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "copy_tool": {
+      "key": "c",
+      "action_type": "tap",
+      "description": "Get copy tool - drag to copy entities and their settings",
+      "modifiers": [
+        "ctrl"
+      ],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "cut_tool": {
+      "key": "x",
+      "action_type": "tap",
+      "description": "Get cut tool - drag to copy and mark entities for deconstruction",
+      "modifiers": [
+        "ctrl"
+      ],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "paste_tool": {
+      "key": "v",
+      "action_type": "tap",
+      "description": "Get last copied blueprint/settings",
+      "modifiers": [
+        "ctrl"
+      ],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "paste_next": {
+      "key": "scroll_up",
+      "action_type": "tap",
+      "description": "Cycle to more recent copied entry while in paste mode",
+      "modifiers": [
+        "shift"
+      ],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "paste_prev": {
+      "key": "scroll_down",
+      "action_type": "tap",
+      "description": "Cycle to older copied entry while in paste mode",
+      "modifiers": [
+        "shift"
+      ],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "undo": {
+      "key": "z",
+      "action_type": "tap",
+      "description": "Undo last action (place, copy-paste, blueprint, upgrade/deconstruction planner)",
+      "modifiers": [
+        "ctrl"
+      ],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "redo": {
+      "key": "y",
+      "action_type": "tap",
+      "description": "Redo last undone action",
+      "modifiers": [
+        "ctrl"
+      ],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "artillery_remote": {
+      "key": "t",
+      "action_type": "tap",
+      "description": "Summon artillery targeting remote for manual targeting",
+      "modifiers": [
+        "alt"
+      ],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "new_blueprint": {
+      "key": "b",
+      "action_type": "tap",
+      "description": "Create new blueprint",
+      "modifiers": [
+        "alt"
+      ],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "copper_wire": {
+      "key": "c",
+      "action_type": "tap",
+      "description": "Summon copper wire for connecting power poles",
+      "modifiers": [
+        "alt"
+      ],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "deconstruction_planner": {
+      "key": "d",
+      "action_type": "tap",
+      "description": "Create new deconstruction planner",
+      "modifiers": [
+        "alt"
+      ],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "discharge_defense_remote": {
+      "key": "y",
+      "action_type": "tap",
+      "description": "Summon discharge defense remote",
+      "modifiers": [
+        "alt"
+      ],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "green_wire": {
+      "key": "g",
+      "action_type": "tap",
+      "description": "Summon green wire for circuit network",
+      "modifiers": [
+        "alt"
+      ],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "red_wire": {
+      "key": "r",
+      "action_type": "tap",
+      "description": "Summon red wire for circuit network",
+      "modifiers": [
+        "alt"
+      ],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "spidertron_remote": {
+      "key": "a",
+      "action_type": "tap",
+      "description": "Summon spidertron remote to control spidertron",
+      "modifiers": [
+        "alt"
+      ],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "toggle_exoskeleton": {
+      "key": "e",
+      "action_type": "tap",
+      "description": "Toggle exoskeleton functionality in worn armor",
+      "modifiers": [
+        "alt"
+      ],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    }
+  },
+  "explored_keys": {}
+}

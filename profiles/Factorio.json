@@ -1,0 +1,39 @@
+{
+  "name": "Factorio",
+  "window_title": "Factorio: Space Age 2.0.73",
+  "process_name": "Factorio.exe",
+  "yolo_model_path": "D:/claude/GameML/models/yolov8n.pt",
+  "wiki_url": "",
+  "wiki_urls": [
+    "https://namu.wiki/w/%ED%8C%A9%ED%86%A0%EB%A6%AC%EC%98%A4/%ED%8C%81",
+    "https://namu.wiki/w/%ED%8C%A9%ED%86%A0%EB%A6%AC%EC%98%A4/%EC%95%84%EC%9D%B4%ED%85%9C",
+    "https://namu.wiki/w/%ED%8C%A9%ED%86%A0%EB%A6%AC%EC%98%A4/%EA%B8%B0%EC%88%A0%20%EC%97%B0%EA%B5%AC",
+    "https://namu.wiki/w/%ED%8C%A9%ED%86%A0%EB%A6%AC%EC%98%A4:%20%EC%9A%B0%EC%A3%BC%20%EC%8B%9C%EB%8C%80",
+    "https://namu.wiki/w/%ED%8C%A9%ED%86%A0%EB%A6%AC%EC%98%A4/%EC%95%84%EC%9D%B4%ED%85%9C/%ED%88%AC%EC%9E%85%EA%B8%B0",
+    "https://namu.wiki/w/%ED%8C%A9%ED%86%A0%EB%A6%AC%EC%98%A4/%EC%95%84%EC%9D%B4%ED%85%9C/%EC%B1%84%EA%B4%91%20%EB%93%9C%EB%A6%B4",
+    "https://namu.wiki/w/%ED%8C%A9%ED%86%A0%EB%A6%AC%EC%98%A4/%EC%95%84%EC%9D%B4%ED%85%9C/%EC%A1%B0%EB%A6%BD%20%EA%B8%B0%EA%B3%84",
+    "https://namu.wiki/w/%ED%8C%A9%ED%86%A0%EB%A6%AC%EC%98%A4/%EC%A0%81"
+  ],
+  "youtube_urls": [
+    "https://www.youtube.com/watch?v=kGEkM18uoWc&t=1675s",
+    "https://www.youtube.com/watch?v=yU7WrBmoacs&t=1420s",
+    "https://www.youtube.com/watch?v=nVfgJjem_wk&t=925s",
+    "https://www.youtube.com/watch?v=D8ahbX2bdiA&t=19510s"
+  ],
+  "knowledge_base_path": "",
+  "reward_config": {
+    "hp_loss_penalty": -1.5000000000000004,
+    "hp_gain_reward": 0.5,
+    "task_complete_reward": 10.0,
+    "death_penalty": -50.0,
+    "exploration_reward": 0.4,
+    "new_item_type_reward": 2.0,
+    "inventory_gain_reward": 0.3,
+    "inventory_loss_reward": 0.1,
+    "new_entity_type_reward": 1.5,
+    "building_placed_reward": 1.0,
+    "idle_penalty": -0.51,
+    "long_idle_penalty": -0.5
+  },
+  "input_config": {}
+}

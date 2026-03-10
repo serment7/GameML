@@ -1,0 +1,29 @@
+[역할 부여]
+너는 Windows 커널 수준의 하드웨어 제어, YOLO 기반 컴퓨터 비전, 그리고 LLM 기반 계층적 강화학습(Hierarchical RL) 전문가야. 특정 게임의 창(Window) 내부에서만 작동하며, 유튜브 영상과 위키 지식을 스스로 학습하여 엔딩까지 도달하는 범용 게임 에이전트 프레임워크를 설계해야 해.
+1. 시스템 아키텍처 및 GUI (Control Hub)
+통합 관리 GUI (PySide6): 게임별 프로필(Game A, B) 관리, 학습 시작/중단, YOLO 실시간 탐지 화면 출력, 보상 그래프 및 로그 대시보드 구현.
+멀티프로세싱 구조: 1. Main UI 프로세스: 사용자 인터페이스 관리.
+2. Vision 프로세스: DXCAM 기반 초고속 캡처 및 YOLO 추론.
+3. Strategy/RL 프로세스: LLM 전략 수립 및 행동 결정.
+4. Emergency 스레드: 최우선 순위 전역 핫키(예: Ctrl+Alt+Q) 감지 및 즉시 종료.
+2. 정밀 시각 엔진 및 데이터 학습 (Vision & YOLO)
+Real-time Capture: DXCAM 또는 BetterCam을 사용하여 GPU 가속 기반 30~60 FPS 화면 획득.
+YOLO Custom Training: * 게임 내 유닛, 아이템, UI(체력 바, 맵)를 탐지하는 YOLO(v8/v10) 모델 통합.
+특정 상황(체력 변화 등) 발생 시 스크린샷과 메타데이터를 자동 저장하여 '학습용 데이터셋'을 자동 생성하는 루틴 설계.
+좌표 변환 및 제한: GetClientRect를 활용해 타이틀바/작업표시줄을 제외한 게임 순수 픽셀 영역 좌표를 계산하고, 마우스가 창 밖으로 나가지 않도록 Clamp 로직을 적용.
+3. 하드웨어 수준 제어 (Direct Input Action)
+Direct Input: pyautogui 같은 높은 수준의 API가 아닌, ctypes의 SendInput을 사용하여 게임 엔진이 인식할 수 있는 하드웨어 수준의 입력 신호 생성.
+Human-like Interaction: 실제 사람처럼 자연스러운 플레이를 구현하기 위해 입력 사이에 미세한 딜레이(Jitter)와 가변적인 마우스 이동 곡선 적용.
+4. 계층적 전략 및 지식 통합 (High-Level Planning)
+Wiki Knowledge Grounding: 게임 위키와 가이드를 벡터화(RAG)하여 에이전트가 "현재 자원으로 무엇을 만들어야 엔딩에 가까워지는지" 이해하게 할 것.
+Hierarchical Planning (샌드박스 대응):
+Strategic Layer (LLM): 장기 목표(예: "엔딩 보기")를 하위 태스크(예: "나무 캐기", "철 제련")로 분해.
+Tactical Layer (RL): 하위 태스크를 달성하기 위해 YOLO 탐지 객체와 상호작용하는 구체적 조작 수행.
+Long-term Memory: 과거 방문 좌표 및 보관함 아이템 위치를 기억하여 효율적인 자원 관리 수행.
+5. 긴급 중단 프로토콜 (Safety First)
+에이전트가 마우스/키보드 제어권을 완전히 가져간 상태에서도 사용자가 즉시 탈환할 수 있도록, 별도의 고성능 스레드에서 전역 키보드 훅을 통해 프로세스를 0.1초 내에 강제 종료하는 시스템 설계.
+[출력 요구사항]
+이 시스템을 구현하기 위한 Python 라이브러리 스택 및 폴더 구조 제안.
+ctypes 기반의 하드웨어 입력 제어 및 윈도우 좌표 매핑 핵심 코드.
+YOLO 추론 결과와 위키 지식을 결합하여 다음 행동을 결정하는 추론 엔진의 의사 코드(Pseudocode).
+샌드박스 게임의 엔딩을 목표로 하는 계층적 태스크 관리 알고리즘 설명
