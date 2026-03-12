@@ -36,6 +36,9 @@ class DetectionResult:
     frame_width: int
     frame_height: int
     annotated_frame: Optional[Any] = None  # numpy array, optional for GUI
+    thumbnail: Optional[Any] = None        # downscaled RGB frame for RL vision encoder
+    cursor_crop: Optional[Any] = None      # 96x96 RGB crop around cursor for object-level RL
+    toolbar_crop: Optional[Any] = None     # small RGB crop of bottom toolbar for inventory monitoring
 
 
 @dataclass
@@ -48,6 +51,30 @@ class GameState:
     position: Optional[tuple] = None
     nearby_entities: List[str] = field(default_factory=list)
     raw_frame: Optional[Any] = None
+    cursor_crop: Optional[Any] = None  # 96x96 RGB crop around cursor
+    toolbar_crop: Optional[Any] = None  # toolbar pixel snapshot for inventory monitoring
+
+    # Factorio-specific: populated by GameStateBuilder for building/automation games
+    factory: Optional["FactoryState"] = None
+
+
+@dataclass
+class FactoryState:
+    """Factorio-specific state extracted from YOLO detections."""
+    # Entity counts by category
+    production_buildings: Dict[str, int] = field(default_factory=dict)  # assembler, furnace, chem_plant, ...
+    logistics_entities: Dict[str, int] = field(default_factory=dict)    # belt, inserter, splitter, pipe, ...
+    power_entities: Dict[str, int] = field(default_factory=dict)        # steam_engine, solar, accumulator, ...
+    defense_entities: Dict[str, int] = field(default_factory=dict)      # turret, wall, radar, ...
+    mining_entities: Dict[str, int] = field(default_factory=dict)       # mining_drill, pumpjack, ...
+    research_entities: Dict[str, int] = field(default_factory=dict)     # lab, science_pack, ...
+    resource_patches: Dict[str, int] = field(default_factory=dict)      # iron_ore, copper_ore, coal, stone, oil, ...
+    enemies: Dict[str, int] = field(default_factory=dict)               # biter, spitter, worm, nest, ...
+
+    # Aggregate metrics
+    total_buildings: int = 0
+    unique_building_types: int = 0
+    factory_spread: float = 0.0  # bounding area of all buildings (spatial extent)
 
 
 @dataclass

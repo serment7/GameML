@@ -47,6 +47,7 @@ KEY_ALIASES = {
 # Keys that must NEVER be sent by the agent
 BLOCKED_VK = {
     VK.ESCAPE,  # ESC - could open pause/exit
+    VK.TAB,     # Tab - could open inventory/menu
     VK.F1, VK.F2, VK.F3, VK.F4, VK.F5, VK.F6,
     VK.F7, VK.F8, VK.F9, VK.F10, VK.F11, VK.F12,
 }

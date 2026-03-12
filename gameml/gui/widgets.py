@@ -53,27 +53,66 @@ class ProcessControlBar(QWidget):
         self.btn_mouse_test = QPushButton("Mouse Test")
         self.btn_mouse_test.setToolTip("Trace the detected game window boundary with the mouse cursor")
 
+        self.btn_demo = QPushButton("Demo Play")
+        self.btn_demo.setToolTip("YOU play the game, RL observes and learns from your actions")
+        self.btn_demo.setStyleSheet(
+            "QPushButton { background-color: #2a5a2a; color: white; font-weight: bold; }"
+            "QPushButton:checked { background-color: #00aa00; }"
+            "QPushButton:disabled { background-color: #444; color: #888; }"
+        )
+
+        self.btn_yolo_train = QPushButton("YOLO Train")
+        self.btn_yolo_train.setToolTip("Fine-tune YOLO model on collected dataset (runs separately from gameplay)")
+
         self.btn_stop.setEnabled(False)
         self.btn_pause.setEnabled(False)
 
         layout.addWidget(self.status)
         layout.addWidget(self.btn_start)
+        layout.addWidget(self.btn_demo)
         layout.addWidget(self.btn_stop)
         layout.addWidget(self.btn_pause)
+        layout.addWidget(self.btn_yolo_train)
         layout.addWidget(self.btn_mouse_test)
         layout.addStretch()
 
     def set_running(self):
         self.status.set_running()
         self.btn_start.setEnabled(False)
+        self.btn_demo.setEnabled(False)
         self.btn_stop.setEnabled(True)
         self.btn_pause.setEnabled(True)
+        self.btn_yolo_train.setEnabled(False)
+
+    def set_demo_running(self):
+        self.status.set_running()
+        self.btn_start.setEnabled(False)
+        self.btn_demo.setEnabled(False)
+        self.btn_demo.setText("Demo Running...")
+        self.btn_stop.setEnabled(True)
+        self.btn_pause.setEnabled(True)
+        self.btn_yolo_train.setEnabled(False)
 
     def set_stopped(self):
         self.status.set_stopped()
         self.btn_start.setEnabled(True)
+        self.btn_demo.setEnabled(True)
+        self.btn_demo.setText("Demo Play")
         self.btn_stop.setEnabled(False)
         self.btn_pause.setEnabled(False)
+        self.btn_yolo_train.setEnabled(True)
+
+    def set_yolo_training(self):
+        self.status.set_running()
+        self.btn_start.setEnabled(False)
+        self.btn_yolo_train.setEnabled(False)
+        self.btn_yolo_train.setText("YOLO Training...")
+
+    def set_yolo_stopped(self):
+        self.status.set_stopped()
+        self.btn_start.setEnabled(True)
+        self.btn_yolo_train.setEnabled(True)
+        self.btn_yolo_train.setText("YOLO Train")
 
     def set_paused(self):
         self.status.set_paused()

@@ -162,6 +162,32 @@ class TrainingTab(QWidget):
 
         layout.addWidget(hp_group)
 
+        # YOLO Training parameters
+        yolo_group = QGroupBox("YOLO Fine-tune")
+        yf = QFormLayout(yolo_group)
+
+        self.spin_yolo_epochs = QSpinBox()
+        self.spin_yolo_epochs.setRange(5, 200)
+        self.spin_yolo_epochs.setValue(self.config.get("yolo.epochs", 30))
+
+        self.spin_yolo_batch = QSpinBox()
+        self.spin_yolo_batch.setRange(1, 64)
+        self.spin_yolo_batch.setValue(self.config.get("yolo.batch_size", 8))
+
+        self.spin_yolo_imgsz = QSpinBox()
+        self.spin_yolo_imgsz.setRange(320, 1280)
+        self.spin_yolo_imgsz.setSingleStep(32)
+        self.spin_yolo_imgsz.setValue(self.config.get("yolo.imgsz", 640))
+
+        self.yolo_status_label = QLabel("YOLO: Idle")
+        self.yolo_status_label.setStyleSheet("color: #aaa;")
+
+        yf.addRow("Epochs:", self.spin_yolo_epochs)
+        yf.addRow("Batch Size:", self.spin_yolo_batch)
+        yf.addRow("Image Size:", self.spin_yolo_imgsz)
+        yf.addRow("Status:", self.yolo_status_label)
+        layout.addWidget(yolo_group)
+
         # LLM info
         llm_group = QGroupBox("LLM Configuration")
         lf = QFormLayout(llm_group)
@@ -277,6 +303,14 @@ class TrainingTab(QWidget):
             Qt.SmoothTransformation,
         )
         self.preview_label.setPixmap(scaled)
+
+    def get_yolo_params(self) -> dict:
+        """Get current YOLO training parameters."""
+        return {
+            "epochs": self.spin_yolo_epochs.value(),
+            "batch_size": self.spin_yolo_batch.value(),
+            "imgsz": self.spin_yolo_imgsz.value(),
+        }
 
     def refresh_profiles(self):
         self.profile_combo.clear()

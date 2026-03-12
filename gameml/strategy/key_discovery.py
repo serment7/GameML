@@ -24,6 +24,7 @@ logger = logging.getLogger(__name__)
 # Keys that are NEVER allowed to be pressed
 BLOCKED_KEYS = frozenset({
     "escape", "esc",           # Could open pause menu / exit game
+    "tab",                     # Could open inventory/menu in many games
     "alt+f4",                  # Close window
     "alt+tab",                 # Switch window
     "shift+tab",               # Steam overlay
@@ -41,7 +42,7 @@ EXPLORABLE_KEYS = [
     # Numbers
     *list("1234567890"),
     # Common game keys
-    "space", "shift", "ctrl", "tab", "enter",
+    "space", "shift", "ctrl", "enter",
     "left", "right", "up", "down",
 ]
 
@@ -196,7 +197,19 @@ class KeyDiscovery:
     # --- Phase 1: LLM-based inference from knowledge -----------------------
 
     def infer_from_knowledge(self, knowledge_context: str) -> KeyMap:
-        """Ask LLM to extract key bindings from game knowledge."""
+        """Ask LLM to extract key bindings from game knowledge.
+
+        Skips LLM call if keymap already has non-default bindings (e.g.
+        manually configured or from a previous successful LLM run).
+        """
+        # Skip LLM if keymap already has substantive bindings
+        non_default = [b for b in self.keymap.bindings.values()
+                       if b.source != "default"]
+        if non_default:
+            logger.info(f"Keymap already has {len(non_default)} configured bindings, "
+                        f"skipping LLM inference")
+            return self.keymap
+
         if not knowledge_context or knowledge_context == "No relevant knowledge found.":
             logger.info("No knowledge available for key inference, using defaults")
             self._apply_defaults()

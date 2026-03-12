@@ -13,6 +13,7 @@ import time
 from typing import List, Optional, Dict, Callable
 
 import cv2
+import numpy as np
 
 from gameml.utils.llm import call_vlm
 
@@ -21,10 +22,11 @@ logger = logging.getLogger(__name__)
 ProgressCallback = Optional[Callable[[str, str, float], None]]
 
 VLM_LABEL_PROMPT = """\
-You are labeling game UI elements and objects for object detection training.
+You are labeling game UI elements and objects for YOLO object detection training.
 
-Identify ALL visible game objects in this screenshot. For each object, provide:
-- class: a short, consistent English label (e.g. "health_bar", "inventory_slot", "iron_ore", "assembling_machine", "belt", "player", "tree", "enemy", "minimap", "toolbar")
+Identify ALL visible game objects in this screenshot, including very small ones.
+For each object, provide:
+- class: a short, consistent English label (e.g. "health_bar", "inventory_slot", "iron_ore", "assembling_machine", "belt", "inserter", "player", "tree", "enemy", "minimap", "toolbar")
 - bbox: [x1, y1, x2, y2] in pixel coordinates (top-left origin)
 
 Rules:
@@ -32,7 +34,11 @@ Rules:
 - Be consistent: the same type of object should always get the same class name
 - Include UI elements (health bars, minimaps, toolbars, resource counters)
 - Include game entities (machines, items, terrain features, enemies, NPCs)
-- Skip very small or ambiguous objects
+- IMPORTANT: Include small objects too (items on belts, small icons, tiny entities)
+  Even objects as small as 5x5 pixels should be labeled if identifiable
+- For groups of identical tiny objects (e.g. items on a belt), label at least
+  a representative sample of individual items, not just the belt itself
+- The player character MUST always be labeled if visible
 - Coordinates must be integers within image bounds
 
 Image size: {width}x{height} pixels.
@@ -129,8 +135,8 @@ class PseudoLabeler:
                 bw = (x2 - x1) / w
                 bh = (y2 - y1) / h
 
-                # Sanity check
-                if bw < 0.005 or bh < 0.005 or bw > 0.95 or bh > 0.95:
+                # Sanity check — allow very small objects (down to ~2px)
+                if bw < 0.001 or bh < 0.001 or bw > 0.95 or bh > 0.95:
                     continue
                 if cx < 0 or cy < 0 or cx > 1 or cy > 1:
                     continue
@@ -203,33 +209,78 @@ class PseudoLabeler:
         return stats
 
     def _vlm_label_frame(self, fpath: str) -> List[Dict]:
-        """Send a frame to VLM and get object labels with bounding boxes."""
+        """Send a frame to VLM and get object labels with bounding boxes.
+
+        Uses a two-pass approach:
+        1. Full-frame pass (resized to max 1280px) for large objects and context
+        2. Tiled passes at original resolution for small object detail
+        Results are merged and deduplicated.
+        """
         img = cv2.imread(fpath)
         if img is None:
             return []
 
-        h, w = img.shape[:2]
+        orig_h, orig_w = img.shape[:2]
 
-        # Resize if too large (save API cost)
-        max_dim = 1280
+        # Pass 1: Full-frame (resized) for large objects and overall context
+        full_detections = self._vlm_call_on_image(img, orig_w, orig_h, max_dim=1280)
+
+        # Pass 2: Tiled passes at higher resolution for small objects
+        # Only tile if the original image is large enough that resizing loses detail
+        tile_detections = []
+        if max(orig_h, orig_w) > 1280:
+            tile_detections = self._vlm_label_tiles(img, orig_w, orig_h)
+
+        # Merge and deduplicate
+        all_detections = full_detections + tile_detections
+        if tile_detections:
+            all_detections = self._deduplicate_detections(all_detections)
+
+        classes_found = [d["class"] for d in all_detections]
+        logger.info(f"VLM: {os.path.basename(fpath)} → {len(all_detections)} objects "
+                     f"({len(full_detections)} full + {len(tile_detections)} tiled): {classes_found}")
+        return all_detections
+
+    def _vlm_call_on_image(
+        self, img: np.ndarray, report_w: int, report_h: int, max_dim: int = 1280
+    ) -> List[Dict]:
+        """Send a single image to VLM with optional resize. Returns detections in report_w x report_h coords."""
+        h, w = img.shape[:2]
+        scale = 1.0
+        send_img = img
+
         if max(h, w) > max_dim:
             scale = max_dim / max(h, w)
-            img = cv2.resize(img, (int(w * scale), int(h * scale)))
-            h, w = img.shape[:2]
+            send_img = cv2.resize(img, (int(w * scale), int(h * scale)))
 
-        # Encode as JPEG base64
-        _, buf = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 85])
+        send_h, send_w = send_img.shape[:2]
+
+        _, buf = cv2.imencode(".jpg", send_img, [cv2.IMWRITE_JPEG_QUALITY, 85])
         img_b64 = base64.b64encode(buf).decode("utf-8")
 
-        prompt = VLM_LABEL_PROMPT.format(width=w, height=h)
+        prompt = VLM_LABEL_PROMPT.format(width=send_w, height=send_h)
 
         max_retries = 3
         for attempt in range(max_retries):
             try:
                 response = call_vlm(img_b64, prompt, max_tokens=2000)
-                detections = self._parse_vlm_response(response, w, h)
-                classes_found = [d["class"] for d in detections]
-                logger.info(f"VLM: {os.path.basename(fpath)} → {len(detections)} objects: {classes_found}")
+                detections = self._parse_vlm_response(response, send_w, send_h)
+
+                # Scale detections back to original coordinates if resized
+                if scale != 1.0:
+                    for det in detections:
+                        det["bbox"] = [
+                            int(det["bbox"][0] / scale),
+                            int(det["bbox"][1] / scale),
+                            int(det["bbox"][2] / scale),
+                            int(det["bbox"][3] / scale),
+                        ]
+                        # Clamp to original bounds
+                        det["bbox"][0] = max(0, min(det["bbox"][0], report_w))
+                        det["bbox"][1] = max(0, min(det["bbox"][1], report_h))
+                        det["bbox"][2] = max(0, min(det["bbox"][2], report_w))
+                        det["bbox"][3] = max(0, min(det["bbox"][3], report_h))
+
                 return detections
             except Exception as e:
                 err_msg = str(e)
@@ -238,10 +289,86 @@ class PseudoLabeler:
                     logger.warning(f"Rate limited, waiting {wait}s (attempt {attempt+1}/{max_retries})")
                     time.sleep(wait)
                     continue
-                logger.warning(f"VLM labeling failed for {fpath}: {e}")
+                logger.warning(f"VLM call failed: {e}")
                 return []
-        logger.warning(f"VLM labeling exhausted retries for {fpath}")
+        logger.warning("VLM call exhausted retries")
         return []
+
+    def _vlm_label_tiles(self, img: np.ndarray, orig_w: int, orig_h: int) -> List[Dict]:
+        """Split image into tiles and label each for small object detection."""
+        tile_size = 1280
+        overlap = 0.2
+        stride = int(tile_size * (1 - overlap))
+
+        all_detections = []
+        h, w = img.shape[:2]
+
+        for y0 in range(0, h, stride):
+            for x0 in range(0, w, stride):
+                x1 = min(x0 + tile_size, w)
+                y1 = min(y0 + tile_size, h)
+
+                # Skip tiny edge tiles
+                if (x1 - x0) < tile_size * 0.5 or (y1 - y0) < tile_size * 0.5:
+                    continue
+
+                tile = img[y0:y1, x0:x1]
+                tile_h, tile_w = tile.shape[:2]
+
+                # No resize needed — tiles are already ≤1280
+                detections = self._vlm_call_on_image(tile, tile_w, tile_h, max_dim=tile_size)
+
+                # Offset tile detections back to full-frame coordinates
+                for det in detections:
+                    det["bbox"] = [
+                        det["bbox"][0] + x0,
+                        det["bbox"][1] + y0,
+                        det["bbox"][2] + x0,
+                        det["bbox"][3] + y0,
+                    ]
+
+                all_detections.extend(detections)
+                time.sleep(self.vlm_rate_limit)
+
+        return all_detections
+
+    @staticmethod
+    def _deduplicate_detections(detections: List[Dict], iou_threshold: float = 0.5) -> List[Dict]:
+        """Remove duplicate detections from overlapping tile/full passes."""
+        if not detections:
+            return []
+
+        keep = []
+        used = [False] * len(detections)
+
+        for i, det_i in enumerate(detections):
+            if used[i]:
+                continue
+            keep.append(det_i)
+            used[i] = True
+
+            bx = det_i["bbox"]
+            for j in range(i + 1, len(detections)):
+                if used[j]:
+                    continue
+                if det_i["class"] != detections[j]["class"]:
+                    continue
+
+                by = detections[j]["bbox"]
+                ix1 = max(bx[0], by[0])
+                iy1 = max(bx[1], by[1])
+                ix2 = min(bx[2], by[2])
+                iy2 = min(bx[3], by[3])
+                inter = max(0, ix2 - ix1) * max(0, iy2 - iy1)
+                if inter == 0:
+                    continue
+                area_a = (bx[2] - bx[0]) * (bx[3] - bx[1])
+                area_b = (by[2] - by[0]) * (by[3] - by[1])
+                union = area_a + area_b - inter
+                if union > 0 and inter / union >= iou_threshold:
+                    used[j] = True  # Suppress duplicate
+
+        return keep
 
     def _parse_vlm_response(self, response: str, w: int, h: int) -> List[Dict]:
         """Parse VLM JSON response into detection list."""

@@ -11,11 +11,12 @@ logger = logging.getLogger(__name__)
 
 
 def _find_claude_cli() -> Optional[str]:
-    """Find the claude CLI executable."""
-    path = shutil.which("claude")
-    if path:
-        return path
-    # Common Windows locations
+    """Find the claude CLI executable.
+
+    On Windows, prefer the .cmd wrapper (required when passing custom env
+    to subprocess.run, which can't resolve extensionless commands).
+    """
+    # Windows: .cmd first (subprocess needs explicit extension with custom env)
     candidates = [
         os.path.expanduser("~/AppData/Roaming/npm/claude.cmd"),
         os.path.expanduser("~/AppData/Roaming/npm/claude"),
@@ -23,6 +24,9 @@ def _find_claude_cli() -> Optional[str]:
     for c in candidates:
         if os.path.exists(c):
             return c
+    path = shutil.which("claude")
+    if path:
+        return path
     return None
 
 
@@ -70,6 +74,11 @@ def call_llm(
 
     logger.debug(f"Calling claude CLI ({len(full_prompt)} chars)")
 
+    # Remove CLAUDECODE (blocks nested sessions) and ANTHROPIC_API_KEY
+    # (forces CLI to use subscription/OAuth auth instead of API credits)
+    env = {k: v for k, v in os.environ.items()
+           if k not in ("CLAUDECODE", "ANTHROPIC_API_KEY")}
+
     try:
         result = subprocess.run(
             cmd,
@@ -78,11 +87,13 @@ def call_llm(
             text=True,
             timeout=120,
             encoding="utf-8",
+            env=env,
         )
 
         if result.returncode != 0:
-            stderr = result.stderr.strip()
-            raise RuntimeError(f"claude CLI error (exit {result.returncode}): {stderr}")
+            # CLI sometimes reports errors on stdout, not stderr
+            error_msg = result.stderr.strip() or result.stdout.strip()
+            raise RuntimeError(f"claude CLI error (exit {result.returncode}): {error_msg}")
 
         response = result.stdout.strip()
 

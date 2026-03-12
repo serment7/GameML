@@ -5,8 +5,8 @@
       "action_type": "hold",
       "description": "Move forward",
       "modifiers": [],
-      "source": 0.3,
-      "confidence": 0.5,
+      "source": "default",
+      "confidence": 0.9,
       "effect_score": 0.0
     },
     "move_left": {
@@ -14,8 +14,8 @@
       "action_type": "hold",
       "description": "Move left",
       "modifiers": [],
-      "source": 0.3,
-      "confidence": 0.5,
+      "source": "default",
+      "confidence": 0.9,
       "effect_score": 0.0
     },
     "move_backward": {
@@ -23,8 +23,8 @@
       "action_type": "hold",
       "description": "Move backward",
       "modifiers": [],
-      "source": 0.3,
-      "confidence": 0.5,
+      "source": "default",
+      "confidence": 0.9,
       "effect_score": 0.0
     },
     "move_right": {
@@ -32,181 +32,202 @@
       "action_type": "hold",
       "description": "Move right",
       "modifiers": [],
-      "source": 0.3,
-      "confidence": 0.5,
+      "source": "default",
+      "confidence": 0.9,
       "effect_score": 0.0
     },
-    "jump": {
-      "key": "space",
-      "action_type": "tap",
-      "description": "Jump",
+    "mine": {
+      "key": "right_click",
+      "action_type": "hold",
+      "description": "Mine / interact (hold)",
       "modifiers": [],
-      "source": 0.3,
-      "confidence": 0.5,
+      "source": "factorio",
+      "confidence": 0.9,
       "effect_score": 0.0
     },
-    "interact": {
-      "key": "e",
-      "action_type": "tap",
-      "description": "Interact",
-      "modifiers": [],
-      "source": 0.3,
-      "confidence": 0.5,
-      "effect_score": 0.0
-    },
-    "attack": {
+    "place_build": {
       "key": "left_click",
       "action_type": "tap",
-      "description": "Attack",
+      "description": "Place item / build",
       "modifiers": [],
-      "source": 0.5,
-      "confidence": 0.5,
+      "source": "factorio",
+      "confidence": 0.9,
       "effect_score": 0.0
     },
-    "use_item": {
-      "key": "right_click",
+    "rotate": {
+      "key": "r",
       "action_type": "tap",
-      "description": "Use item",
+      "description": "Rotate held item",
       "modifiers": [],
-      "source": 0.5,
-      "confidence": 0.5,
+      "source": "factorio",
+      "confidence": 0.9,
       "effect_score": 0.0
     },
-    "hotbar_1": {
-      "key": "1",
+    "open_inventory": {
+      "key": "e",
       "action_type": "tap",
-      "description": "Hotbar slot 1",
+      "description": "Open inventory / close GUI",
       "modifiers": [],
-      "source": 0.2,
-      "confidence": 0.5,
+      "source": "factorio",
+      "confidence": 0.9,
       "effect_score": 0.0
     },
-    "hotbar_2": {
-      "key": "2",
+    "craft_5": {
+      "key": "left_click",
       "action_type": "tap",
-      "description": "Hotbar slot 2",
-      "modifiers": [],
-      "source": 0.2,
-      "confidence": 0.5,
-      "effect_score": 0.0
-    },
-    "hotbar_3": {
-      "key": "3",
-      "action_type": "tap",
-      "description": "Hotbar slot 3",
-      "modifiers": [],
-      "source": 0.2,
-      "confidence": 0.5,
-      "effect_score": 0.0
-    },
-    "open_map": {
-      "key": "tab",
-      "action_type": "tap",
-      "description": "Open map view",
-      "modifiers": [],
-      "source": "llm",
-      "confidence": 0.8,
-      "effect_score": 0.0
-    },
-    "open_map_alt": {
-      "key": "m",
-      "action_type": "tap",
-      "description": "Open map view (alternative)",
-      "modifiers": [],
-      "source": "llm",
-      "confidence": 0.8,
-      "effect_score": 0.0
-    },
-    "next_weapon": {
-      "key": "c",
-      "action_type": "tap",
-      "description": "Next weapon",
-      "modifiers": [],
-      "source": "llm",
-      "confidence": 0.8,
-      "effect_score": 0.0
-    },
-    "shoot_selected": {
-      "key": "space",
-      "action_type": "tap",
-      "description": "Shoot selected target",
+      "description": "Craft 5 items",
       "modifiers": [
         "shift"
       ],
-      "source": "llm",
+      "source": "factorio",
       "confidence": 0.8,
       "effect_score": 0.0
     },
-    "toggle_personal_roboport": {
+    "craft_all": {
+      "key": "left_click",
+      "action_type": "tap",
+      "description": "Craft all items",
+      "modifiers": [
+        "ctrl"
+      ],
+      "source": "factorio",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "pickup_item": {
       "key": "f",
       "action_type": "tap",
-      "description": "Toggle personal roboport",
-      "modifiers": [
-        "alt"
-      ],
-      "source": "llm",
+      "description": "Pick up items from ground",
+      "modifiers": [],
+      "source": "factorio",
       "confidence": 0.8,
       "effect_score": 0.0
     },
     "drop_item": {
       "key": "z",
       "action_type": "tap",
-      "description": "Drop item",
+      "description": "Drop item on ground",
       "modifiers": [],
-      "source": "llm",
+      "source": "factorio",
       "confidence": 0.8,
       "effect_score": 0.0
     },
-    "super_forced_deconstruct": {
+    "copy_entity_settings": {
       "key": "left_click",
       "action_type": "tap",
-      "description": "Super forced deconstruction (deconstructible and not filtered out)",
+      "description": "Copy entity settings",
       "modifiers": [
-        "ctrl",
         "shift"
       ],
-      "source": "llm",
-      "confidence": 0.8,
+      "source": "factorio",
+      "confidence": 0.7,
       "effect_score": 0.0
     },
-    "super_force_deconstruct": {
-      "key": "left_click",
+    "paste_entity_settings": {
+      "key": "right_click",
       "action_type": "tap",
-      "description": "Super forced deconstruction (deconstructs everything)",
+      "description": "Paste entity settings",
       "modifiers": [
-        "ctrl",
         "shift"
       ],
-      "source": "llm",
+      "source": "factorio",
+      "confidence": 0.7,
+      "effect_score": 0.0
+    },
+    "pipette": {
+      "key": "q",
+      "action_type": "tap",
+      "description": "Pipette / pick up item type from entity",
+      "modifiers": [],
+      "source": "factorio",
+      "confidence": 0.9,
+      "effect_score": 0.0
+    },
+    "zoom_in": {
+      "key": "scroll_up",
+      "action_type": "tap",
+      "description": "Zoom in",
+      "modifiers": [],
+      "source": "factorio",
+      "confidence": 0.9,
+      "effect_score": 0.0
+    },
+    "zoom_out": {
+      "key": "scroll_down",
+      "action_type": "tap",
+      "description": "Zoom out",
+      "modifiers": [],
+      "source": "factorio",
+      "confidence": 0.9,
+      "effect_score": 0.0
+    },
+    "hotbar_1": {
+      "key": "1",
+      "action_type": "tap",
+      "description": "Select hotbar slot 1",
+      "modifiers": [],
+      "source": "factorio",
+      "confidence": 0.9,
+      "effect_score": 0.0
+    },
+    "hotbar_2": {
+      "key": "2",
+      "action_type": "tap",
+      "description": "Select hotbar slot 2",
+      "modifiers": [],
+      "source": "factorio",
+      "confidence": 0.9,
+      "effect_score": 0.0
+    },
+    "hotbar_3": {
+      "key": "3",
+      "action_type": "tap",
+      "description": "Select hotbar slot 3",
+      "modifiers": [],
+      "source": "factorio",
+      "confidence": 0.9,
+      "effect_score": 0.0
+    },
+    "hotbar_4": {
+      "key": "4",
+      "action_type": "tap",
+      "description": "Select hotbar slot 4",
+      "modifiers": [],
+      "source": "factorio",
+      "confidence": 0.9,
+      "effect_score": 0.0
+    },
+    "hotbar_5": {
+      "key": "5",
+      "action_type": "tap",
+      "description": "Select hotbar slot 5",
+      "modifiers": [],
+      "source": "factorio",
+      "confidence": 0.9,
+      "effect_score": 0.0
+    },
+    "next_weapon": {
+      "key": "c",
+      "action_type": "tap",
+      "description": "Next weapon / toggle equipment",
+      "modifiers": [],
+      "source": "factorio",
       "confidence": 0.8,
       "effect_score": 0.0
     },
-    "navigate_back": {
-      "key": "left",
+    "open_technology": {
+      "key": "t",
       "action_type": "tap",
-      "description": "Navigate back through opened windows",
-      "modifiers": [
-        "alt"
-      ],
-      "source": "llm",
-      "confidence": 0.8,
-      "effect_score": 0.0
-    },
-    "navigate_forward": {
-      "key": "right",
-      "action_type": "tap",
-      "description": "Navigate forward through opened windows",
-      "modifiers": [
-        "alt"
-      ],
-      "source": "llm",
+      "description": "Open technology tree",
+      "modifiers": [],
+      "source": "factorio",
       "confidence": 0.8,
       "effect_score": 0.0
     },
     "super_build": {
       "key": "left_click",
       "action_type": "tap",
-      "description": "Super force build - removes obstacles, places landfill, marks cliffs and friendlies for deconstruction",
+      "description": "Super force build (removes obstacles, fills water, removes cliffs)",
       "modifiers": [
         "ctrl",
         "shift"
@@ -226,65 +247,10 @@
       "confidence": 0.8,
       "effect_score": 0.0
     },
-    "copy_tool": {
-      "key": "c",
-      "action_type": "tap",
-      "description": "Get copy tool - drag to copy entities and their settings",
-      "modifiers": [
-        "ctrl"
-      ],
-      "source": "llm",
-      "confidence": 0.8,
-      "effect_score": 0.0
-    },
-    "cut_tool": {
-      "key": "x",
-      "action_type": "tap",
-      "description": "Get cut tool - drag to copy and mark entities for deconstruction",
-      "modifiers": [
-        "ctrl"
-      ],
-      "source": "llm",
-      "confidence": 0.8,
-      "effect_score": 0.0
-    },
-    "paste_tool": {
-      "key": "v",
-      "action_type": "tap",
-      "description": "Get last copied blueprint/settings",
-      "modifiers": [
-        "ctrl"
-      ],
-      "source": "llm",
-      "confidence": 0.8,
-      "effect_score": 0.0
-    },
-    "paste_next": {
-      "key": "scroll_up",
-      "action_type": "tap",
-      "description": "Cycle to more recent copied entry while in paste mode",
-      "modifiers": [
-        "shift"
-      ],
-      "source": "llm",
-      "confidence": 0.8,
-      "effect_score": 0.0
-    },
-    "paste_prev": {
-      "key": "scroll_down",
-      "action_type": "tap",
-      "description": "Cycle to older copied entry while in paste mode",
-      "modifiers": [
-        "shift"
-      ],
-      "source": "llm",
-      "confidence": 0.8,
-      "effect_score": 0.0
-    },
     "undo": {
       "key": "z",
       "action_type": "tap",
-      "description": "Undo last action (place, copy-paste, blueprint, upgrade/deconstruction planner)",
+      "description": "Undo last action",
       "modifiers": [
         "ctrl"
       ],
@@ -303,10 +269,10 @@
       "confidence": 0.8,
       "effect_score": 0.0
     },
-    "artillery_remote": {
+    "artillery_target_remote": {
       "key": "t",
       "action_type": "tap",
-      "description": "Summon artillery targeting remote for manual targeting",
+      "description": "Summon artillery target remote",
       "modifiers": [
         "alt"
       ],
@@ -328,7 +294,7 @@
     "copper_wire": {
       "key": "c",
       "action_type": "tap",
-      "description": "Summon copper wire for connecting power poles",
+      "description": "Summon copper wire for power connections",
       "modifiers": [
         "alt"
       ],
@@ -336,7 +302,7 @@
       "confidence": 0.8,
       "effect_score": 0.0
     },
-    "deconstruction_planner": {
+    "new_deconstruction_planner": {
       "key": "d",
       "action_type": "tap",
       "description": "Create new deconstruction planner",
@@ -383,7 +349,7 @@
     "spidertron_remote": {
       "key": "a",
       "action_type": "tap",
-      "description": "Summon spidertron remote to control spidertron",
+      "description": "Summon spidertron remote",
       "modifiers": [
         "alt"
       ],
@@ -394,12 +360,170 @@
     "toggle_exoskeleton": {
       "key": "e",
       "action_type": "tap",
-      "description": "Toggle exoskeleton functionality in worn armor",
+      "description": "Toggle exoskeleton on/off",
       "modifiers": [
         "alt"
       ],
       "source": "llm",
       "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "copy_tool": {
+      "key": "c",
+      "action_type": "tap",
+      "description": "Get copy tool",
+      "modifiers": [
+        "ctrl"
+      ],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "cut_tool": {
+      "key": "x",
+      "action_type": "tap",
+      "description": "Get cut tool",
+      "modifiers": [
+        "ctrl"
+      ],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "paste_tool": {
+      "key": "v",
+      "action_type": "tap",
+      "description": "Paste last copied blueprint",
+      "modifiers": [
+        "ctrl"
+      ],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "cycle_paste_next": {
+      "key": "scroll_up",
+      "action_type": "tap",
+      "description": "Cycle to most recent copied blueprint",
+      "modifiers": [
+        "shift"
+      ],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "cycle_paste_prev": {
+      "key": "scroll_down",
+      "action_type": "tap",
+      "description": "Cycle to previous copied blueprint",
+      "modifiers": [
+        "shift"
+      ],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "super_construction": {
+      "key": "left_click",
+      "action_type": "tap",
+      "description": "Super construction - place blueprint ignoring and removing obstacles",
+      "modifiers": [
+        "ctrl",
+        "shift"
+      ],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "cycle_paste_newer": {
+      "key": "scroll_up",
+      "action_type": "tap",
+      "description": "Cycle to more recent copied blueprint while pasting",
+      "modifiers": [
+        "shift"
+      ],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "cycle_paste_older": {
+      "key": "scroll_down",
+      "action_type": "tap",
+      "description": "Cycle to older copied blueprint while pasting",
+      "modifiers": [
+        "shift"
+      ],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "artillery_targeting_remote": {
+      "key": "t",
+      "action_type": "tap",
+      "description": "Summon artillery targeting remote",
+      "modifiers": [
+        "alt"
+      ],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "paste_cycle_newer": {
+      "key": "scroll_up",
+      "action_type": "tap",
+      "description": "Cycle to more recent copied info while pasting",
+      "modifiers": [
+        "shift"
+      ],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "paste_cycle_older": {
+      "key": "scroll_down",
+      "action_type": "tap",
+      "description": "Cycle to older copied info while pasting",
+      "modifiers": [
+        "shift"
+      ],
+      "source": "llm",
+      "confidence": 0.8,
+      "effect_score": 0.0
+    },
+    "jump": {
+      "key": "space",
+      "action_type": "tap",
+      "description": "Jump",
+      "modifiers": [],
+      "source": "default",
+      "confidence": 0.3,
+      "effect_score": 0.0
+    },
+    "interact": {
+      "key": "e",
+      "action_type": "tap",
+      "description": "Interact",
+      "modifiers": [],
+      "source": "default",
+      "confidence": 0.3,
+      "effect_score": 0.0
+    },
+    "attack": {
+      "key": "left_click",
+      "action_type": "tap",
+      "description": "Attack",
+      "modifiers": [],
+      "source": "default",
+      "confidence": 0.5,
+      "effect_score": 0.0
+    },
+    "use_item": {
+      "key": "right_click",
+      "action_type": "tap",
+      "description": "Use item",
+      "modifiers": [],
+      "source": "default",
+      "confidence": 0.5,
       "effect_score": 0.0
     }
   },

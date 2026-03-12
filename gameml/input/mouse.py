@@ -88,6 +88,27 @@ class MouseController:
         send_mouse_event(MOUSEEVENTF_LEFTUP, 0, 0)
         logger.debug(f"Drag ({x1},{y1}) -> ({x2},{y2})")
 
+    def press(self, x: int, y: int, button: str = "left"):
+        """Press (hold down) mouse button at game coordinates without releasing."""
+        self.move_to(x, y)
+        time.sleep(self.timing.action_delay())
+
+        if button == "left":
+            send_mouse_event(MOUSEEVENTF_LEFTDOWN, 0, 0)
+        elif button == "right":
+            send_mouse_event(MOUSEEVENTF_RIGHTDOWN, 0, 0)
+
+        logger.debug(f"Mouse press ({button}) at ({x}, {y})")
+
+    def release(self, button: str = "left"):
+        """Release a held mouse button."""
+        if button == "left":
+            send_mouse_event(MOUSEEVENTF_LEFTUP, 0, 0)
+        elif button == "right":
+            send_mouse_event(MOUSEEVENTF_RIGHTUP, 0, 0)
+
+        logger.debug(f"Mouse release ({button})")
+
     def scroll(self, amount: int, x: Optional[int] = None, y: Optional[int] = None):
         """Scroll at position. amount > 0 = up, < 0 = down."""
         if x is not None and y is not None:

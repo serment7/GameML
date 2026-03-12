@@ -20,6 +20,7 @@ from gameml.gui.reward_tab import RewardTab
 from gameml.gui.log_tab import LogTab
 from gameml.gui.widgets import StatusIndicator
 from gameml.vision.process import VisionProcess
+from gameml.vision.trainer import YOLOTrainer
 from gameml.strategy.process import StrategyProcess
 from gameml.vision.coordinate import CoordinateMapper
 from gameml.utils.window import WindowManager
@@ -47,7 +48,12 @@ class ActionExecutor:
         self._running = False
 
         from gameml.input.state_manager import KeyStateManager
-        self.key_state = KeyStateManager(self.keyboard)
+        self.key_state = KeyStateManager(self.keyboard, self.mouse)
+
+        # Dynamic screen center (no hardcoded 960x540)
+        import ctypes
+        self._screen_cx = ctypes.windll.user32.GetSystemMetrics(0) // 2
+        self._screen_cy = ctypes.windll.user32.GetSystemMetrics(1) // 2
 
     def start(self):
         """Start the action execution thread."""
@@ -89,18 +95,30 @@ class ActionExecutor:
         p = action.params
 
         if t == ActionType.COMPOSITE:
-            # Composite action: update held keys + perform mouse action simultaneously
+            # Composite action: update held keys + mouse buttons simultaneously
             hold_keys = set(p.get("hold_keys", []))
             self.key_state.apply_state(hold_keys)
 
-            # Execute mouse action if present
+            # Update mouse button hold state
+            from gameml.input.state_manager import MOUSE_LEFT, MOUSE_RIGHT
+            desired_mouse = set()
+            for mb in p.get("hold_mouse", []):
+                if mb in ("left_hold", "mouse_left"):
+                    desired_mouse.add(MOUSE_LEFT)
+                elif mb in ("right_hold", "mouse_right"):
+                    desired_mouse.add(MOUSE_RIGHT)
+            mx = p.get("x", self._screen_cx)
+            my = p.get("y", self._screen_cy)
+            self.key_state.apply_mouse_state(desired_mouse, mx, my)
+
+            # Execute one-shot mouse action if present (tap-style, not hold)
             mouse_action = p.get("mouse_action")
             if mouse_action == "click":
-                self.mouse.click(p.get("x", 960), p.get("y", 540), "left")
+                self.mouse.click(p.get("x", self._screen_cx), p.get("y", self._screen_cy), "left")
             elif mouse_action == "right_click":
-                self.mouse.click(p.get("x", 960), p.get("y", 540), "right")
+                self.mouse.click(p.get("x", self._screen_cx), p.get("y", self._screen_cy), "right")
             elif mouse_action == "move":
-                self.mouse.move_to(p.get("x", 960), p.get("y", 540))
+                self.mouse.move_to(p.get("x", self._screen_cx), p.get("y", self._screen_cy))
             elif mouse_action == "scroll":
                 self.mouse.scroll(p.get("amount", 1))
             elif mouse_action == "tap":
@@ -118,11 +136,11 @@ class ActionExecutor:
                 time.sleep(0.02)
 
             if t == ActionType.CLICK:
-                self.mouse.click(p.get("x", 960), p.get("y", 540), "left")
+                self.mouse.click(p.get("x", self._screen_cx), p.get("y", self._screen_cy), "left")
             elif t == ActionType.RIGHT_CLICK:
-                self.mouse.click(p.get("x", 960), p.get("y", 540), "right")
+                self.mouse.click(p.get("x", self._screen_cx), p.get("y", self._screen_cy), "right")
             elif t == ActionType.DOUBLE_CLICK:
-                self.mouse.double_click(p.get("x", 960), p.get("y", 540))
+                self.mouse.double_click(p.get("x", self._screen_cx), p.get("y", self._screen_cy))
             elif t == ActionType.KEYPRESS:
                 self.keyboard.tap(p.get("key", "space"))
             elif t == ActionType.KEY_HOLD:
@@ -141,7 +159,7 @@ class ActionExecutor:
                 self.mouse.drag(p.get("x1", 0), p.get("y1", 0),
                                 p.get("x2", 100), p.get("y2", 100))
             elif t == ActionType.MOVE:
-                self.mouse.move_to(p.get("x", 960), p.get("y", 540))
+                self.mouse.move_to(p.get("x", self._screen_cx), p.get("y", self._screen_cy))
             elif t == ActionType.SCROLL:
                 self.mouse.scroll(p.get("amount", 1))
             elif t == ActionType.WAIT:
@@ -173,6 +191,9 @@ class MainWindow(QMainWindow):
         self._vision_proc: Optional[VisionProcess] = None
         self._strategy_proc: Optional[StrategyProcess] = None
         self._action_executor: Optional[ActionExecutor] = None
+        self._yolo_trainer: Optional[YOLOTrainer] = None
+        self._yolo_stop_event: Optional[threading.Event] = None
+        self._yolo_thread: Optional[threading.Thread] = None
 
         self.setWindowTitle("GameML - Universal Game AI Agent")
         self.setMinimumSize(800, 600)
@@ -183,8 +204,10 @@ class MainWindow(QMainWindow):
 
         # Connect training tab controls
         self.training_tab.control_bar.btn_start.clicked.connect(self._start_training)
+        self.training_tab.control_bar.btn_demo.clicked.connect(self._start_demo)
         self.training_tab.control_bar.btn_stop.clicked.connect(self._stop_training)
         self.training_tab.control_bar.btn_pause.clicked.connect(self._toggle_pause)
+        self.training_tab.control_bar.btn_yolo_train.clicked.connect(self._start_yolo_training)
 
         # Poll emergency flag so hotkey stop updates the GUI
         self._emergency_timer = QTimer(self)
@@ -199,6 +222,7 @@ class MainWindow(QMainWindow):
         self.emergency_action = QAction("EMERGENCY STOP (F11)", self)
         self.emergency_action.triggered.connect(self._emergency_stop)
         toolbar.addAction(self.emergency_action)
+
 
     def _setup_tabs(self):
         self.tabs = QTabWidget()
@@ -312,8 +336,85 @@ class MainWindow(QMainWindow):
             self.training_tab.control_bar.set_stopped()
             self.global_status.set_stopped()
 
+    def _start_demo(self):
+        """Start demo mode: vision + strategy (observing), no action executor."""
+        try:
+            logger.info("Demo Play button clicked")
+
+            params = self.training_tab.get_training_params()
+            profile_name = params["profile"]
+
+            if not profile_name:
+                QMessageBox.warning(self, "Error", "Select a game profile first")
+                return
+
+            profile = self.config.load_profile(profile_name)
+            if not profile:
+                QMessageBox.warning(self, "Error", f"Profile '{profile_name}' not found")
+                return
+
+            # Find game window
+            hwnd = None
+            if profile.process_name:
+                hwnd = WindowManager.find_window_by_process(profile.process_name)
+            if not hwnd and profile.window_title:
+                hwnd = WindowManager.find_window(profile.window_title)
+
+            coord_mapper = None
+            capture_region = None
+            if hwnd:
+                coord_mapper = CoordinateMapper(hwnd)
+                capture_region = coord_mapper.capture_region
+                logger.info(f"Demo capture region: {capture_region}")
+            else:
+                logger.warning("Game window not found, using full screen")
+
+            self.bus.reset()
+            self.bus.demo_mode = True  # Enable demo BEFORE starting processes
+
+            # Start Vision process (captures screen normally)
+            self._vision_proc = VisionProcess(
+                shared_bus=self.bus,
+                capture_region=capture_region,
+                target_fps=params["target_fps"],
+                model_path=profile.yolo_model_path,
+                profile_name=profile_name,
+                game_hwnd=hwnd,
+            )
+            self._vision_proc.start()
+
+            # Start Strategy process (observes human, doesn't output actions)
+            self._strategy_proc = StrategyProcess(
+                shared_bus=self.bus,
+                profile_name=profile_name,
+                learning_rate=params["learning_rate"],
+                gamma=params["gamma"],
+                batch_size=params["batch_size"],
+                reward_config=profile.reward_config or None,
+            )
+            self._strategy_proc.start()
+
+            # NO ActionExecutor — human controls the game directly
+            self._action_executor = None
+
+            self.training_tab.control_bar.set_demo_running()
+            self.global_status.set_running()
+            self.status_label.setText(f"Demo: {profile_name} — YOU play, RL learns")
+            logger.info("Demo mode started — human plays, RL observes")
+
+        except Exception as e:
+            logger.error(f"Failed to start demo: {e}", exc_info=True)
+            QMessageBox.critical(self, "Demo Failed", f"Failed to start demo:\n\n{e}")
+            self.training_tab.control_bar.set_stopped()
+            self.global_status.set_stopped()
+            self.bus.demo_mode = False
+
     def _stop_training(self):
         """Stop all processes."""
+        # Stop YOLO training if running
+        if self._yolo_thread and self._yolo_thread.is_alive():
+            self._stop_yolo_training()
+
         self.bus.stop_event.set()
         self.bus.trigger_emergency()
 
@@ -334,6 +435,7 @@ class MainWindow(QMainWindow):
         self._vision_proc = None
         self._strategy_proc = None
 
+        self.bus.demo_mode = False
         self.training_tab.control_bar.set_stopped()
         self.global_status.set_stopped()
         self.status_label.setText("Stopped")
@@ -350,6 +452,117 @@ class MainWindow(QMainWindow):
             self.training_tab.control_bar.set_paused()
             self.status_label.setText("Paused")
 
+    def _start_yolo_training(self):
+        """Start YOLO fine-tuning in a background thread (separate from gameplay)."""
+        # If already running, stop it
+        if self._yolo_thread and self._yolo_thread.is_alive():
+            self._stop_yolo_training()
+            return
+
+        try:
+            params = self.training_tab.get_training_params()
+            yolo_params = self.training_tab.get_yolo_params()
+            profile_name = params["profile"]
+
+            if not profile_name:
+                QMessageBox.warning(self, "Error", "Select a game profile first")
+                return
+
+            profile = self.config.load_profile(profile_name)
+            if not profile:
+                QMessageBox.warning(self, "Error", f"Profile '{profile_name}' not found")
+                return
+
+            # Find dataset: prefer VLM-labeled, fall back to auto-collected
+            import os
+            vlm_yaml = os.path.join("datasets", profile_name, "data.yaml")
+            if not os.path.exists(vlm_yaml):
+                QMessageBox.warning(
+                    self, "No Dataset",
+                    f"No YOLO dataset found at:\n{vlm_yaml}\n\n"
+                    "Run pseudo-labeling first or collect data during gameplay."
+                )
+                return
+
+            base_model = profile.yolo_model_path
+            # Check for previously fine-tuned model
+            meta_path = os.path.join("models", profile_name, "best_model.json")
+            if os.path.exists(meta_path):
+                try:
+                    import json
+                    with open(meta_path, "r", encoding="utf-8") as f:
+                        meta = json.load(f)
+                    saved = meta.get("model_path", "")
+                    if saved and os.path.exists(saved):
+                        base_model = saved
+                        logger.info(f"Resuming from fine-tuned model: {saved}")
+                except Exception:
+                    pass
+
+            self._yolo_stop_event = threading.Event()
+            self._yolo_trainer = YOLOTrainer(base_model=base_model)
+
+            def _run_yolo():
+                try:
+                    self.training_tab.yolo_status_label.setText("YOLO: Training...")
+                    best_path = self._yolo_trainer.train(
+                        data_yaml=os.path.abspath(vlm_yaml),
+                        epochs=yolo_params["epochs"],
+                        imgsz=yolo_params["imgsz"],
+                        batch_size=yolo_params["batch_size"],
+                        device="0",
+                        project=os.path.join("models", profile_name),
+                        name="yolo_finetune",
+                        progress_callback=lambda line: self.training_tab.yolo_status_label.setText(
+                            f"YOLO: {line[-60:]}" if len(line) > 60 else f"YOLO: {line}"
+                        ),
+                        stop_event=self._yolo_stop_event,
+                    )
+                    # Save best model path for future gameplay
+                    self._save_yolo_model_path(profile_name, best_path)
+                    self.training_tab.yolo_status_label.setText(f"YOLO: Done - {os.path.basename(best_path)}")
+                    logger.info(f"YOLO fine-tune complete: {best_path}")
+                except Exception as e:
+                    self.training_tab.yolo_status_label.setText(f"YOLO: Failed - {e}")
+                    logger.error(f"YOLO fine-tune failed: {e}")
+                finally:
+                    self._yolo_trainer = None
+                    self._yolo_thread = None
+                    self.training_tab.control_bar.set_yolo_stopped()
+
+            self.training_tab.control_bar.set_yolo_training()
+            self.status_label.setText(f"YOLO Training: {profile_name}")
+            self._yolo_thread = threading.Thread(target=_run_yolo, daemon=True)
+            self._yolo_thread.start()
+            logger.info(f"YOLO fine-tune started: epochs={yolo_params['epochs']}, batch={yolo_params['batch_size']}")
+
+        except Exception as e:
+            logger.error(f"Failed to start YOLO training: {e}", exc_info=True)
+            QMessageBox.critical(self, "YOLO Train Failed", f"Failed to start YOLO training:\n\n{e}")
+            self.training_tab.control_bar.set_yolo_stopped()
+
+    def _stop_yolo_training(self):
+        """Stop YOLO fine-tuning."""
+        if self._yolo_stop_event:
+            self._yolo_stop_event.set()
+        if self._yolo_trainer:
+            self._yolo_trainer.kill()
+        self.training_tab.yolo_status_label.setText("YOLO: Stopped")
+        self.training_tab.control_bar.set_yolo_stopped()
+        self.status_label.setText("Stopped")
+        logger.info("YOLO fine-tune stopped")
+
+    @staticmethod
+    def _save_yolo_model_path(profile_name: str, best_path: str):
+        """Persist the best YOLO model path for future gameplay sessions."""
+        import os, json
+        meta_dir = os.path.join("models", profile_name)
+        os.makedirs(meta_dir, exist_ok=True)
+        meta_path = os.path.join(meta_dir, "best_model.json")
+        with open(meta_path, "w", encoding="utf-8") as f:
+            json.dump({"model_path": best_path}, f)
+        logger.info(f"Saved best YOLO model: {best_path}")
+
     def _check_emergency(self):
         """Poll emergency flag — updates GUI when hotkey triggers stop."""
         if self.bus.emergency and self.status_label.text() not in ("Stopped", "Ready", "EMERGENCY STOPPED"):
@@ -364,6 +577,23 @@ class MainWindow(QMainWindow):
         QMessageBox.warning(self, "Emergency Stop", "All processes terminated.")
 
     def closeEvent(self, event):
-        """Clean up on window close."""
+        """Clean up on window close — kill any orphan GPU subprocesses."""
         self._stop_training()
+        self._kill_orphan_training_procs()
         event.accept()
+
+    def _kill_orphan_training_procs(self):
+        """Kill any lingering YOLO training subprocesses that hold VRAM."""
+        try:
+            import psutil
+            current = psutil.Process()
+            for child in current.children(recursive=True):
+                try:
+                    cmdline = " ".join(child.cmdline())
+                    if "ultralytics" in cmdline or "YOLO" in cmdline:
+                        logger.info(f"Killing orphan training process PID={child.pid}")
+                        child.kill()
+                except (psutil.NoSuchProcess, psutil.AccessDenied):
+                    pass
+        except ImportError:
+            pass  # psutil not installed, skip

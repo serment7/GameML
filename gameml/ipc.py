@@ -34,8 +34,14 @@ class SharedBus:
     # Vision -> GUI: preview frames for training tab (separate from vision tab)
     gui_preview_queue: Queue = field(default_factory=lambda: Queue(maxsize=2))
 
+    # GUI -> Strategy: manual reward signals from human operator
+    manual_reward_queue: Queue = field(default_factory=lambda: Queue(maxsize=100))
+
     # Emergency flag - shared across all processes
     _emergency_flag: Optional[Value] = None
+
+    # Demo mode flag - human plays, RL observes and learns
+    _demo_mode_flag: Optional[Value] = None
 
     # Process heartbeat values
     _vision_heartbeat: Optional[Value] = None
@@ -49,6 +55,8 @@ class SharedBus:
     def __post_init__(self):
         if self._emergency_flag is None:
             self._emergency_flag = Value('b', False)
+        if self._demo_mode_flag is None:
+            self._demo_mode_flag = Value('b', False)
         if self._vision_heartbeat is None:
             self._vision_heartbeat = Value('d', 0.0)
         if self._strategy_heartbeat is None:
@@ -61,6 +69,14 @@ class SharedBus:
     @emergency.setter
     def emergency(self, val: bool):
         self._emergency_flag.value = val
+
+    @property
+    def demo_mode(self) -> bool:
+        return bool(self._demo_mode_flag.value)
+
+    @demo_mode.setter
+    def demo_mode(self, val: bool):
+        self._demo_mode_flag.value = val
 
     def trigger_emergency(self):
         """Set the emergency flag to stop all processes."""
@@ -102,5 +118,5 @@ class SharedBus:
         self._strategy_heartbeat.value = 0.0
         for q in [self.vision_queue, self.action_queue, self.gui_vision_queue,
                    self.gui_log_queue, self.gui_reward_queue, self.gui_state_queue,
-                   self.gui_preview_queue]:
+                   self.gui_preview_queue, self.manual_reward_queue]:
             self.drain_queue(q)
