@@ -33,8 +33,10 @@ data/*/wiki/
 data/*/youtube/
 data/*/faiss/
 data/*/memory.db
-# Keep .pt files (trained weights)
+# Keep .pt files (trained weights) except oversized RL checkpoints
 !data/*/*.pt
+data/*/tactical_agent.pt
+data/*/tactical_agent.pt.corrupt
 data/*/cookies.txt
 
 # Datasets (generated YOLO training data)
